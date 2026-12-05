@@ -1,6 +1,7 @@
 import asyncio
 import os
 import re
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -10,7 +11,9 @@ os.environ.setdefault("GITHUB_ORG", "test-org")
 
 from fastapi import HTTPException
 
+from backend.app import cache
 from backend.app.main import app
+from backend.app.routers import debug
 from backend.app.routers.activity import _build_result as build_activity_result
 from backend.app.routers.contributors import get_member_wide_stats
 from backend.app.routers.org import get_org_overview
@@ -165,6 +168,64 @@ class PublicDashboardTests(unittest.TestCase):
         paths = set(app.openapi()["paths"])
 
         self.assertFalse(any(path.startswith("/api/debug") for path in paths))
+
+    def test_cache_info_omits_keys_and_database_path(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with patch(
+                "backend.app.cache.settings.stats_db_path",
+                os.path.join(temp_dir, "cache.db"),
+            ):
+                cache.initialize_cache()
+                cache.cache_set("restricted:org/private", {"name": "private"})
+
+                result = cache.cache_info()
+
+        self.assertEqual(result["size"], 1)
+        self.assertNotIn("keys", result)
+        self.assertNotIn("db_path", result)
+        self.assertNotIn("restricted:org/private", str(result))
+        self.assertNotIn(temp_dir, str(result))
+
+    def test_debug_responses_expose_only_limited_status(self):
+        api_status = {
+            "queue_size": 2,
+            "enqueued_keys": ["restricted:org/private"],
+            "job_status": {"last_error": "sensitive job error"},
+        }
+        request_status = {
+            "queue_size": 3,
+            "tokens_available": 1,
+            "github_remaining": 42,
+        }
+        with patch(
+            "backend.app.routers.debug.cache_info",
+            return_value={"size": 1, "stats": {}},
+        ), patch(
+            "backend.app.routers.debug.api_queue.get_queue_status",
+            return_value=api_status,
+        ), patch(
+            "backend.app.routers.debug.request_queue.request_queue.get_status",
+            return_value=request_status,
+        ):
+            result = asyncio.run(debug.debug_info())
+            queue_status = asyncio.run(debug.queue_status())
+            cache_age = asyncio.run(debug.cache_age())
+
+        self.assertEqual(result["api_queue_size"], 2)
+        self.assertEqual(result["request_queue_size"], 3)
+        self.assertEqual(queue_status["api_queue_size"], 2)
+        self.assertEqual(queue_status["request_queue_size"], 3)
+        for response in (result, queue_status, cache_age):
+            serialized = str(response)
+            self.assertNotIn("restricted:org/private", serialized)
+            self.assertNotIn("sensitive job error", serialized)
+            self.assertNotIn("github_remaining", serialized)
+            self.assertNotIn("db_path", serialized)
+            self.assertNotIn("token_scopes", serialized)
+            self.assertNotIn("total_private_repos", serialized)
+            self.assertNotIn("last_error", serialized)
+        self.assertIn("org", cache_age["datasets"])
+        self.assertEqual(cache_age["datasets"]["org"], {})
 
 
 if __name__ == "__main__":
