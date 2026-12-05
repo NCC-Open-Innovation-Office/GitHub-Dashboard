@@ -258,13 +258,8 @@ def cache_info() -> dict:
             size_row = conn.execute(
                 "SELECT COUNT(*) FROM cache_entries"
             ).fetchone()
-            key_rows = conn.execute(
-                "SELECT key FROM cache_entries ORDER BY key"
-            ).fetchall()
 
     return {
         "size": int(size_row[0]) if size_row else 0,
-        "keys": [row[0] for row in key_rows],
-        "db_path": str(_db_path()),
         "stats": cache_stats(),
     }
