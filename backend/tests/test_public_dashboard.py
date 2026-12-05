@@ -1,7 +1,9 @@
 import asyncio
 import os
+import re
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 os.environ.setdefault("GITHUB_TOKEN", "test-token")
@@ -20,6 +22,21 @@ from backend.app.routers.repos import _build_result as build_repos_result
 
 
 class PublicDashboardTests(unittest.TestCase):
+    def test_external_dashboard_scripts_have_subresource_integrity(self):
+        dashboard_html = (
+            Path(__file__).parent.parent / "static" / "index.html"
+        ).read_text()
+        external_scripts = re.findall(
+            r"<script\b[^>]*\bsrc=\"https?://[^>]*>",
+            dashboard_html,
+            re.IGNORECASE,
+        )
+
+        self.assertTrue(external_scripts)
+        for script in external_scripts:
+            self.assertRegex(script, r'\bintegrity="sha384-[A-Za-z0-9+/=]+"')
+            self.assertRegex(script, r'\bcrossorigin="anonymous"')
+
     def test_repo_summary_includes_public_repositories_only(self):
         result = build_repos_result(
             [
