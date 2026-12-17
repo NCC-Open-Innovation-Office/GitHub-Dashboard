@@ -5,3 +5,8 @@ python-dotenv>=1.0.0
 pydantic>=2.5.0
 pydantic-settings>=2.2.0
 aiofiles>=23.2.1
+# Security floors for transitive dependencies (finding hsf_b14bc5809bc21df94d42aaa1):
+# anyio PYSEC-2026-4024/4025, certifi PYSEC-2026-4320, idna PYSEC-2026-215
+anyio>=4.14.2
+certifi>=2026.10.18
+idna>=3.15
