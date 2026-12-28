@@ -175,8 +175,20 @@ dashboard. `/api/health` is available for service health checks.
 
 ## Tests
 
-- TODO: Add backend unit tests using pytest.
-- TODO: Add frontend component tests using Vitest or Jest.
+- Run the complete backend and frontend test suite:
+  ```bash
+  cd frontend && npm run test:all
+  ```
+- Run backend tests only:
+  ```bash
+  GITHUB_TOKEN=test-token GITHUB_ORG=test-org python3 -m unittest discover -s backend/tests -v
+  ```
+- Run frontend tests only:
+  ```bash
+  cd frontend && npm ci && npm test
+  ```
+
+The backend suite uses Python's built-in `unittest` runner. The frontend suite uses Node's built-in test runner and renders both the production vanilla-JS dashboard and the React components.
 
 ## License
 
