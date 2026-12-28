@@ -1,0 +1,45 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e9]: Org Dashboard
+      - generic [ref=e10]: / Computer-and-Information-Science
+  - main [ref=e11]:
+    - generic [ref=e13]:
+      - img "Computer-and-Information-Science" [ref=e14]
+      - generic [ref=e15]:
+        - generic [ref=e16]:
+          - heading "Computer and Information Science" [level=1] [ref=e17]
+          - link "@Computer-and-Information-Science ↗" [ref=e18] [cursor=pointer]:
+            - /url: https://github.com/Computer-and-Information-Science
+        - paragraph [ref=e19]: The department of Computer and Information Science at Northampton Community College
+        - generic [ref=e20]:
+          - generic [ref=e21]: 📍 United States of America
+          - link "🔗 https://www.northampton.edu/academics/areas-of-study/computer-and-information-technology-pathway.htm" [ref=e22] [cursor=pointer]:
+            - /url: https://www.northampton.edu/academics/areas-of-study/computer-and-information-technology-pathway.htm
+          - generic [ref=e23]: Est. 2022
+    - generic [ref=e25]:
+      - generic [ref=e26]:
+        - generic [ref=e27]: Followers
+        - paragraph [ref=e29]: "70"
+      - generic [ref=e30]:
+        - generic [ref=e31]: Repositories
+        - paragraph [ref=e33]: —
+      - generic [ref=e34]:
+        - generic [ref=e35]: Total Stars
+        - paragraph [ref=e37]: —
+      - generic [ref=e38]:
+        - generic [ref=e39]: Open Issues
+        - paragraph [ref=e41]: —
+    - heading "Commit Activity — Last 30 Days" [level=2] [ref=e44]
+    - generic [ref=e47]:
+      - generic [ref=e48]:
+        - heading "Repositories" [level=2] [ref=e50]
+        - textbox "Search repositories…" [ref=e52]
+        - paragraph
+      - heading "Top 10 Contributors" [level=2] [ref=e57]
+    - heading "Recent Activity" [level=2] [ref=e62]
+  - contentinfo [ref=e65]:
+    - text: Powered by the
+    - link "Open Innovation Office" [ref=e66] [cursor=pointer]:
+      - /url: https://github.com/NCC-Open-Innovation-Office
+    - text: at Northampton Community College

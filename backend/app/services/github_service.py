@@ -386,7 +386,7 @@ async def get_org_repos_page(
         resp.raise_for_status()
         data = resp.json()
         if not isinstance(data, list):
-            return [], None
+            raise RuntimeError("GitHub organization repository page response must be an array")
         await asyncio.sleep(0.05)
         return data, _next_link(resp.headers.get("Link", ""))
 

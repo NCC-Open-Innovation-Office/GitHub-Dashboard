@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -27,6 +28,13 @@ class Settings(BaseSettings):
     member_wide_cache_ttl_seconds: int = 1800
     member_wide_max_members: int = 250
     member_wide_repo_limit_per_member: int = 100
+
+    @field_validator("github_token")
+    @classmethod
+    def github_token_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("GITHUB_TOKEN must not be empty")
+        return value
 
     # No explicit .env loading here. Docker injects the required variables via
     # the `env_file` directive in docker-compose.dev.yml, so Pydantic
