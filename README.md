@@ -175,6 +175,11 @@ dashboard. `/api/health` is available for service health checks.
 
 ## Tests
 
+- Install the backend and frontend dependencies first:
+  ```bash
+  python3 -m pip install -r backend/requirements.txt
+  cd frontend && npm ci && cd ..
+  ```
 - Run the complete backend and frontend test suite:
   ```bash
   cd frontend && npm run test:all
@@ -188,7 +193,16 @@ dashboard. `/api/health` is available for service health checks.
   cd frontend && npm ci && npm test
   ```
 
-The backend suite uses Python's built-in `unittest` runner. The frontend suite uses Node's built-in test runner and renders both the production vanilla-JS dashboard and the React components.
+The backend suite uses Python's built-in `unittest` runner and isolates SQLite
+and GitHub requests. The frontend suite uses Node's built-in test runner and
+tests both the production vanilla-JS dashboard and React components. CI runs
+both suites and builds the frontend.
+
+The contributor refresh HTTP test is marked as an expected failure: the
+`POST /api/contributors/refresh` route currently returns 400 instead of the
+cached contributor data.
+The populated React repository-table test is marked TODO because the component
+references an undefined visibility-color mapping.
 
 ## License
 

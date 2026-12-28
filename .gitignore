@@ -33,6 +33,9 @@ build/
 .venv/
 venv/
 
+# Node dependencies
+frontend/node_modules/
+
 # Static build artifacts (none currently — frontend is vanilla JS served directly)
 
 # Docker

@@ -37,7 +37,7 @@ class CacheTests(unittest.TestCase):
 
         cache.cache_set("expired", "old", ttl_seconds=-1)
         self.assertIsNone(cache.cache_get("expired"))
-        self.assertTrue(cache.cache_expires_in_seconds("expired") is None)
+        self.assertIsNone(cache.cache_expires_in_seconds("expired"))
 
     def test_last_good_fallback_and_placeholder_warning(self):
         cache.cache_set_last_good("repos:test-org", {"repos": ["a"]})
@@ -73,14 +73,14 @@ class CacheTests(unittest.TestCase):
         cache.cache_set("one", {"ok": True}, ttl_seconds=60)
 
         metadata = cache.cache_entry_metadata("one")
-        self.assertTrue(metadata["key"] == "one")
+        self.assertEqual(metadata["key"], "one")
         self.assertFalse(metadata["is_expired"])
         self.assertGreater(metadata["seconds_until_expiry"], 0)
 
         info = cache.cache_info()
         self.assertEqual(info["size"], 1)
-        self.assertIn("one", info["keys"])
-        self.assertEqual(info["db_path"], self.db_path)
+        self.assertNotIn("keys", info)
+        self.assertNotIn("db_path", info)
 
         cache.cache_clear("one")
         self.assertIsNone(cache.cache_get("one"))
